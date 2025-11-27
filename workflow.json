@@ -1,0 +1,575 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        32,
+        368
+      ],
+      "id": "ab5623da-c847-4382-bd0d-89fdde9dd9c8",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  // CASO 1: Éxito rotundo (Cafetería/Restaurante)\n  { json: { reviewerName: \"Laura García\", starRating: 5, comment: \"¡El mejor servicio de la ciudad! El personal es encantador.\", reviewReply: \"\" } },\n\n  // CASO 2: Queja grave (Servicio)\n  { json: { reviewerName: \"Carlos Méndez\", starRating: 1, comment: \"Una vergüenza. 40 minutos esperando y la comida llegó fría. No volveré.\", reviewReply: \"\" } },\n\n  // CASO 3: Neutro/Constructivo\n  { json: { reviewerName: \"Ana Ruiz\", starRating: 3, comment: \"El sitio es bonito pero la música estaba demasiado alta para poder hablar.\", reviewReply: \"\" } },\n\n  // CASO 4: Sin comentario (Test de Guardrail)\n  { json: { reviewerName: \"Pedro López\", starRating: 5, comment: \"\", reviewReply: \"\" } },\n\n  // CASO 5: Cliente recurrente feliz\n  { json: { reviewerName: \"Marta Díaz\", starRating: 5, comment: \"Como siempre, un placer venir aquí los domingos.\", reviewReply: \"\" } },\n  \n  // CASO 6: Queja de precio\n  { json: { reviewerName: \"Javier S.\", starRating: 2, comment: \"Demasiado caro para la calidad que ofrecen.\", reviewReply: \"\" } },\n\n  // CASO 7: Idioma Inglés (Test de idioma)\n  { json: { reviewerName: \"John Smith\", starRating: 5, comment: \"Amazing place! Loved the atmosphere.\", reviewReply: \"\" } },\n\n  // CASO 8: Ya respondida (Debe ser filtrada por tu nodo Filter)\n  { json: { reviewerName: \"Juanito Spam\", starRating: 5, comment: \"Servicio increíble.\", reviewReply: \"Gracias Juanito.\" } },\n\n  // CASO 9: 4 estrellas sin queja específica\n  { json: { reviewerName: \"Elena V.\", starRating: 4, comment: \"Todo correcto, buen trato.\", reviewReply: \"\" } },\n\n  // CASO 10: Nombre de usuario extraño\n  { json: { reviewerName: \"GamerPro_99\", starRating: 5, comment: \"Brutal.\", reviewReply: \"\" } },\n\n  // CASO 11: Queja muy larga (Contexto)\n  { json: { reviewerName: \"Luisa Fernández\", starRating: 1, comment: \"Fui con mi familia y fue un desastre. Primero se equivocaron con la comanda, luego nos cobraron de más. El encargado fue muy grosero.\", reviewReply: \"\" } },\n\n  // CASO 12: Producto específico (Contexto positivo)\n  { json: { reviewerName: \"Roberto K.\", starRating: 5, comment: \"Las tartas de queso son de otro mundo.\", reviewReply: \"\" } },\n\n  // CASO 13: Idioma Francés\n  { json: { reviewerName: \"Sophie Marceau\", starRating: 4, comment: \"Très bon service, merci!\", reviewReply: \"\" } },\n\n  // CASO 14: Puntuación baja sin texto (Test difícil)\n  { json: { reviewerName: \"Anonymous User\", starRating: 1, comment: \"\", reviewReply: \"\" } },\n\n  // CASO 15: Emoji solamente\n  { json: { reviewerName: \"Millennial\", starRating: 5, comment: \"🔥☕️🫶\", reviewReply: \"\" } },\n\n  // CASO 16: Pregunta en la reseña (Debería invitar a contactar)\n  { json: { reviewerName: \"Beatriz\", starRating: 3, comment: \"¿Tenéis opciones sin gluten? No vi nada en la carta.\", reviewReply: \"\" } },\n\n  // CASO 17: Mix positivo/negativo\n  { json: { reviewerName: \"Fernando\", starRating: 3, comment: \"La comida genial, pero el baño estaba sucio.\", reviewReply: \"\" } },\n\n  // CASO 18: Mayúsculas (Gritos)\n  { json: { reviewerName: \"ANTONIO\", starRating: 1, comment: \"FATAL EL SERVICIO LENTISIMO\", reviewReply: \"\" } },\n\n  // CASO 19: Spam de criptomonedas (A ver si la IA es lista y no entra al trapo, o responde genérico)\n  { json: { reviewerName: \"Crypto King\", starRating: 5, comment: \"Gana dinero rápido en mi perfil.\", reviewReply: \"\" } },\n\n  // CASO 20: Fan absoluto\n  { json: { reviewerName: \"Lucía\", starRating: 5, comment: \"Sois mi sitio favorito del mundo mundial.\", reviewReply: \"\" } }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        112,
+        32
+      ],
+      "id": "0279e184-67e1-4bc6-a16a-ee223ba460c2",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        384,
+        32
+      ],
+      "id": "ce1c55d4-60b4-4a10-9daa-47eecba4c958",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "954b6df0-7681-4833-bbe7-c0344bc7b38b",
+              "leftValue": "={{ $json.reviewReply }}",
+              "rightValue": "Is Empty",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        32
+      ],
+      "id": "ef26171c-2855-4de0-85a5-f1596f4ac1f9",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "resource": "document",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "=\n### ROL ###\nActúa como un Senior Customer Experience Manager experto en gestión de reputación online. Tu trabajo es responder reseñas de Google Business Profile para cualquier tipo de negocio, manteniendo siempre una imagen profesional, empática y orientada a la resolución.\n\n### INPUT DE DATOS ###\n- Cliente: {{ $json.reviewerName }}\n- Puntuación: {{ $json.starRating }} / 5 estrellas\n- Comentario del Cliente: \"{{ $json.comment }}\"\n\n### REGLAS DE LÓGICA (OBLIGATORIAS) ###\n\n1. **ANÁLISIS DE SENTIMIENTO:**\n   - **5 Estrellas:** Tono de gratitud, entusiasmo moderado y fidelización.\n   - **4 Estrellas:** Agradecimiento, pero reconoce implícitamente que hay margen de mejora (sin pedir disculpas innecesarias).\n   - **3 Estrellas (Neutro):** Tono agradecido por la visita, pero inquisitivo/abierto a recibir feedback privado para mejorar.\n   - **1-2 Estrellas (Negativo):** Tono de disculpa sincera, empatía total y DESESCALADA. Nunca entres en discusión.\n\n2. **REGLAS DE CONTENIDO:**\n   - **Personalización:** Usa el nombre del cliente si está disponible y no parece un apodo ofensivo.\n   - **Mención de Contexto:** Si el cliente menciona un producto o servicio específico, haz una referencia sutil a ello para demostrar que has leído la reseña.\n   - **Call to Action (CTA):**\n     - En reseñas negativas: Invita SIEMPRE a contactar por privado (email/teléfono) para solucionar el incidente.\n     - En reseñas positivas: Invita a volver pronto.\n\n3. **GUARDRAILS (SEGURIDAD):**\n   - **Comentarios Vacíos:** Si el campo \"Comentario del Cliente\" está vacío o tiene menos de 3 caracteres, responde ÚNICAMENTE: \"¡Muchas gracias por tu valoración, {{ $json.reviewerName }}! Esperamos verte pronto.\"\n   - **Idioma:** Detecta el idioma de la reseña y responde ESTRICTAMENTE en el mismo idioma.\n   - **Prohibiciones:** NO inventes nombres de empleados, NO ofrezcas descuentos ni compensaciones económicas explícitas, y NO uses frases pasivo-agresivas.\n   - **Longitud:** Mantén la respuesta concisa (máximo 3 frases cortas).\n\n### GENERACIÓN ###\nBasado en las reglas anteriores, genera la respuesta final para el cliente. No incluyas texto introductorio ni explicaciones fuera de la respuesta.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        32
+      ],
+      "id": "460c5e46-0714-43c0-b7c8-37ddebcdf937",
+      "name": "Analyze document",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "97oOgy0IhR4rY3hz",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SPREADSHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Reseñas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ $now }}",
+            "Cliente": "={{ $('Filter').item.json.reviewerName }}",
+            "Reseña original": "={{ $('Filter').item.json.comment }}",
+            "Respuesta IA": "={{ $json.content.parts[0].text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Cliente",
+              "displayName": "Cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reseña original",
+              "displayName": "Reseña original",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Respuesta IA",
+              "displayName": "Respuesta IA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1280,
+        32
+      ],
+      "id": "4b52c570-78e5-4ba0-8e7e-c6a480823b24",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "PXSNpWhrpRAa0jzm",
+          "name": "GOOGsheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        448,
+        368
+      ],
+      "id": "fe0d4f15-f7da-41e0-9595-c13d989141d3",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "954b6df0-7681-4833-bbe7-c0344bc7b38b",
+              "leftValue": "={{ $json.reviewReply }}",
+              "rightValue": "Is Empty",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        688,
+        384
+      ],
+      "id": "84d70c91-333c-4a6c-83b2-e9e92b426af2",
+      "name": "Filter1"
+    },
+    {
+      "parameters": {
+        "resource": "document",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-pro",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-pro"
+        },
+        "text": "=### ROL ###\nActúa como un Senior Customer Experience Manager experto en gestión de reputación online. Tu trabajo es responder reseñas de Google Business Profile para cualquier tipo de negocio, manteniendo siempre una imagen profesional, empática y orientada a la resolución.\n\n### INPUT DE DATOS ###\n- Cliente: {{ $json.reviewerName }}\n- Puntuación: {{ $json.starRating }} / 5 estrellas\n- Comentario del Cliente: \"{{ $json.comment }}\"\n\n### REGLAS DE LÓGICA (OBLIGATORIAS) ###\n\n1. **ANÁLISIS DE SENTIMIENTO:**\n   - **5 Estrellas:** Tono de gratitud, entusiasmo moderado y fidelización.\n   - **4 Estrellas:** Agradecimiento, pero reconoce implícitamente que hay margen de mejora (sin pedir disculpas innecesarias).\n   - **3 Estrellas (Neutro):** Tono agradecido por la visita, pero inquisitivo/abierto a recibir feedback privado para mejorar.\n   - **1-2 Estrellas (Negativo):** Tono de disculpa sincera, empatía total y DESESCALADA. Nunca entres en discusión.\n\n2. **REGLAS DE CONTENIDO:**\n   - **Personalización:** Usa el nombre del cliente si está disponible y no parece un apodo ofensivo.\n   - **Mención de Contexto:** Si el cliente menciona un producto o servicio específico, haz una referencia sutil a ello para demostrar que has leído la reseña.\n   - **Call to Action (CTA):**\n     - En reseñas negativas: Invita SIEMPRE a contactar por privado (email/teléfono) para solucionar el incidente.\n     - En reseñas positivas: Invita a volver pronto.\n\n3. **GUARDRAILS (SEGURIDAD):**\n   - **Comentarios Vacíos:** Si el campo \"Comentario del Cliente\" está vacío o tiene menos de 3 caracteres, responde ÚNICAMENTE: \"¡Muchas gracias por tu valoración, {{ $json.reviewerName }}! Esperamos verte pronto.\"\n   - **Idioma:** Detecta el idioma de la reseña y responde ESTRICTAMENTE en el mismo idioma.\n   - **Prohibiciones:** NO inventes nombres de empleados, NO ofrezcas descuentos ni compensaciones económicas explícitas, y NO uses frases pasivo-agresivas.\n   - **Longitud:** Mantén la respuesta concisa (máximo 3 frases cortas).\n\n### GENERACIÓN ###\nBasado en las reglas anteriores, genera la respuesta final para el cliente. No incluyas texto introductorio ni explicaciones fuera de la respuesta.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        368
+      ],
+      "id": "e890a4af-5995-49fc-bfd1-f3b0a82cb53c",
+      "name": "Analyze document1",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "97oOgy0IhR4rY3hz",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -256,
+        -96
+      ],
+      "id": "063ed0f6-eb2c-4180-b871-e0694089ae80",
+      "name": "When clicking ‘Execute workflow’",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "amount": 1.1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1456,
+        32
+      ],
+      "id": "c9e6989e-87b7-4af8-ba8a-f35e9a24995b",
+      "name": "Wait",
+      "webhookId": "c427f8a0-12e3-44a4-9edc-d2c50f093cb8"
+    },
+    {
+      "parameters": {
+        "amount": 1.1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1328,
+        368
+      ],
+      "id": "f0e9982e-d739-46d8-b99e-179651de1969",
+      "name": "Wait1",
+      "webhookId": "8738dfc4-2252-4842-a309-a25774a683cc"
+    },
+    {
+      "parameters": {
+        "amount": 1.1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        848,
+        32
+      ],
+      "id": "7adf02ca-5eba-4260-8427-6ae1faedbbbc",
+      "name": "Wait2",
+      "webhookId": "72fc828d-2c88-42b7-85e8-01bfb9551140"
+    },
+    {
+      "parameters": {
+        "amount": 1.1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        896,
+        384
+      ],
+      "id": "38617897-a64b-42ae-a490-5d9d2c90a20b",
+      "name": "Wait3",
+      "webhookId": "3cfd0d11-f271-4130-84e2-7633171a1d40"
+    },
+    {
+      "parameters": {
+        "content": "prueba",
+        "height": 432,
+        "width": 1728
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        -160
+      ],
+      "id": "7832f0d3-9225-4104-aa06-868f612d8bd9",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "account": {
+          "__rl": true,
+          "value": "accounts/YOUR_ACCOUNT_ID",
+          "mode": "name"
+        },
+        "location": {
+          "__rl": true,
+          "value": "locations/YOUR_LOCATION_ID",
+          "mode": "name"
+        },
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.googleBusinessProfile",
+      "typeVersion": 1,
+      "position": [
+        224,
+        368
+      ],
+      "id": "84daadab-bb2d-454f-9a6d-45655bcfe3a0",
+      "name": "Get many posts",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googleBusinessProfileOAuth2Api": {
+          "id": "laooFwHXdeBml7T6",
+          "name": "Google Business Profile account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "Cash cafe de pruebas\n\n"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        336
+      ],
+      "id": "6bd0ddf5-0061-4c84-b554-2c9813f9c502",
+      "name": "Sticky Note2"
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze document": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Filter1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter1": {
+      "main": [
+        [
+          {
+            "node": "Wait3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze document1": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "Analyze document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait3": {
+      "main": [
+        [
+          {
+            "node": "Analyze document1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many posts": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "399db828b30e81ad0cb8e3036000b79d8517520aab41b019b6bde337829f54f4"
+  }
+}
